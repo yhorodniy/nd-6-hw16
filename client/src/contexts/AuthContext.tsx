@@ -55,10 +55,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const response = await authAPI.register(email, password, confirmPassword);
       
       if (response.token) {
-        const cleanToken = response.token.replace('Bearer ', '');
-        localStorage.setItem('auth_token', cleanToken);
+        // User Service повертає токен без префікса Bearer
+        localStorage.setItem('auth_token', response.token);
         localStorage.setItem('user_id', response.user.id);
-        setToken(cleanToken);
+        setToken(response.token);
         setUser(response.user);
         return {};
       } else {
@@ -76,6 +76,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setLoading(true);
       const response = await authAPI.login(email, password);
       
+      // Видаляємо Bearer префікс якщо він є
       const cleanToken = response.token.replace('Bearer ', '');
       localStorage.setItem('auth_token', cleanToken);
       localStorage.setItem('user_id', response.user.id);

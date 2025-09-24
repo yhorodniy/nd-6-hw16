@@ -12,6 +12,7 @@ import type {
 } from '../types';
 
 const API_BASE_URL = 'http://localhost:8000/api';
+const USER_SERVICE_URL = 'http://localhost:3011';
 
 const api = axios.create({
     baseURL: API_BASE_URL,
@@ -70,7 +71,7 @@ export const newsAPI = {
 
 export const authAPI = {
   register: async (email: string, password: string, confirmPassword: string): Promise<RegisterResponse> => {
-    const response = await axios.post(`${API_BASE_URL}/auth/register`, {
+    const response = await axios.post(`${USER_SERVICE_URL}/users/create`, {
       email,
       password,
       confirmPassword
@@ -79,7 +80,7 @@ export const authAPI = {
   },
 
   login: async (email: string, password: string): Promise<LoginResponse> => {
-    const response = await axios.post(`${API_BASE_URL}/auth/login`, {
+    const response = await axios.post(`${USER_SERVICE_URL}/users/login`, {
       email,
       password
     });
@@ -87,11 +88,25 @@ export const authAPI = {
   },
 
   getCurrentUser: async (token: string): Promise<UserResponse> => {
-    const response = await axios.get(`${API_BASE_URL}/auth/user`, {
-      headers: {
-        Authorization: `Bearer ${token}`
+    try {
+      // Декодуємо JWT токен для отримання userId
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      const userId = payload.userId;
+      
+      if (!userId) {
+        throw new Error('User ID not found in token');
       }
-    });
+      
+      const response = await axios.get(`${USER_SERVICE_URL}/users/${userId}`);
+      return response.data;
+    } catch (error) {
+      console.error('Error getting current user:', error);
+      throw error;
+    }
+  },
+
+  getUserById: async (id: string): Promise<UserResponse> => {
+    const response = await axios.get(`${USER_SERVICE_URL}/users/${id}`);
     return response.data;
   }
 };
